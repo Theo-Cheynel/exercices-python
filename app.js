@@ -27,6 +27,18 @@ function renderSolution(solution) {
   `;
 }
 
+function renderExtension(ext) {
+  if (!ext) return '';
+  return `
+    <section class="extension">
+      <h2 class="extension-title">Extension</h2>
+      <div class="statement">${ext.statement}</div>
+      ${renderHints(ext.hints)}
+      ${renderSolution(ext.solution)}
+    </section>
+  `;
+}
+
 function setNavLink(el, target) {
   if (target) {
     el.href = `#${target.id}`;
@@ -56,6 +68,7 @@ function render() {
     <div class="statement">${ex.statement}</div>
     ${renderHints(ex.hints)}
     ${renderSolution(ex.solution)}
+    ${renderExtension(ex.extension)}
   `;
 
   counter.textContent = `${ex.id} / ${EXERCISES.length}`;
