@@ -150,7 +150,7 @@ print(feu_visible(300))   # "rouge"</code></pre>
     `,
     hints: [
       `Trois plages à distinguer : 0–110, 110–250, 250–360. Un seul <code>if / elif / else</code> suffit.`,
-      `On compare directement <code>angle</code> à 110 puis à 250. Attention au sens des inégalités selon où tu places l'égalité (≤ ou &lt;).`
+      `On compare directement <code>angle</code> à 110 puis à 250.`
     ],
     solution: `
       <pre><code>def feu_visible(angle):
@@ -222,7 +222,7 @@ print(feu_visible(300))   # "rouge"</code></pre>
 
 # Tests
 print(piste_opposee(9))    # devrait afficher 27
-print(piste_opposee(20))   # devrait afficher 2  (38 % 36 = 2 — c'est là que le modulo intervient)</code></pre>
+print(piste_opposee(20))   # devrait afficher 2</code></pre>
     `,
     hints: [
       `La formule donnée plus haut : <code>(cap + 18) % 36</code>. Une seule ligne dans le <code>return</code> suffit.`
@@ -500,73 +500,80 @@ epeler("PYTHON")</code></pre>
         <li>On écrit tous les entiers de 2 à <em>N</em>.</li>
         <li>Le plus petit (au début, 2) est premier — on barre tous ses multiples (4, 6, 8…).</li>
         <li>On cherche dans les nombres suivants jusqu'à trouver un nombre non barré (ici, 3). C'est le prochain nombre premier — on barre tous ses multiples (6, 9, 12…).</li>
-        <li>On continue jusqu'à <em>N</em>. Les nombres encore non barrés à la fin sont exactement les nombres premiers.</li>
+        <li>Et ainsi de suite jusqu'à arriver à <em>N</em>.</li>
       </ol>
 
       <h3>Objectif</h3>
       <p>
-        Écris une fonction <code>crible(n)</code> qui renvoie la liste des
-        nombres premiers entre 2 et <code>n</code> inclus, en utilisant
-        cet algorithme.
+        Écris une fonction <code>crible(n)</code> qui <strong>affiche</strong>
+        tous les nombres premiers entre 2 et <code>n</code> inclus, en
+        utilisant cet algorithme.
       </p>
 
       <h3>Outils utiles</h3>
       <p>
-        Une liste de booléens initialisée à <code>True</code> :
+        Pour créer la liste de tous les entiers de 2 à <code>n</code> :
       </p>
-      <pre><code>est_premier = [True] * (n + 1)
-# liste de longueur n+1, indices 0 à n, tous à True</code></pre>
+      <pre><code>nombres = list(range(2, n + 1))
+# [2, 3, 4, 5, ..., n]</code></pre>
       <p>
-        <code>range(debut, fin, pas)</code> permet de générer une suite avec
-        un pas donné. Très pratique pour parcourir uniquement les multiples
-        de <code>i</code> :
+        L'opérateur <code>in</code> teste si une valeur est dans une liste :
       </p>
-      <pre><code>for j in range(2 * i, n + 1, i):
-    # j prend les valeurs 2i, 3i, 4i, ... jusqu'à n
+      <pre><code>5 in [2, 3, 5, 7]   # True
+4 in [2, 3, 5, 7]   # False</code></pre>
+      <p>
+        <code>liste.index(valeur)</code> renvoie l'indice (la position) de
+        la valeur dans la liste :
+      </p>
+      <pre><code>[2, 3, 5, 7].index(5)   # 2</code></pre>
+      <p>
+        <code>liste.pop(i)</code> retire l'élément situé à l'indice
+        <code>i</code> de la liste, et renvoie cet élément :
+      </p>
+      <pre><code>nombres = [2, 3, 5, 7]
+nombres.pop(0)    # renvoie 2 ; nombres devient [3, 5, 7]
+nombres.pop(1)    # renvoie 5 ; nombres devient [3, 7]</code></pre>
+      <p>
+        <code>range(debut, fin, pas)</code> permet de générer une suite
+        avec un pas donné, très pratique pour parcourir les multiples d'un
+        nombre <code>p</code> :
+      </p>
+      <pre><code>for k in range(2 * p, n + 1, p):
+    # k prend les valeurs 2p, 3p, 4p, ... jusqu'à n
     ...</code></pre>
 
       <h3>Cas de test</h3>
-      <pre><code>print(crible(30))
-# [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
-
-print(crible(100))
-# [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
-#  53, 59, 61, 67, 71, 73, 79, 83, 89, 97]</code></pre>
+      <pre><code>crible(30)
+# Affiche, ligne par ligne :
+# 2
+# 3
+# 5
+# 7
+# 11
+# 13
+# 17
+# 19
+# 23
+# 29</code></pre>
     `,
     hints: [
-      `Crée une liste <code>est_premier = [True] * (n + 1)</code>. Force <code>est_premier[0]</code> et <code>est_premier[1]</code> à <code>False</code> (0 et 1 ne sont pas premiers).`,
-      `Boucle externe : <code>for i in range(2, n + 1):</code>. À l'intérieur, <em>si</em> <code>est_premier[i]</code> est encore <code>True</code>, alors <code>i</code> est premier — il faut barrer tous ses multiples.`,
-      `Boucle interne pour barrer les multiples : <code>for j in range(2 * i, n + 1, i):</code>, et à chaque fois <code>est_premier[j] = False</code>.`,
-      `À la fin, parcours les indices et collecte ceux qui sont restés à <code>True</code>.`
+      `Crée la liste de départ avec <code>nombres = list(range(2, n + 1))</code>. C'est cette liste qu'on va « cribler » en lui retirant les composés au fur et à mesure.`,
+      `Une boucle <code>while len(nombres) &gt; 0:</code>. À chaque tour, le premier élément est forcément premier (puisque tous les multiples des précédents ont déjà été retirés). Affiche-le et retire-le avec <code>nombres.pop(0)</code>.`,
+      `Pour barrer les multiples du nombre premier <code>p</code> : une boucle <code>for k in range(2 * p, n + 1, p):</code>. Si <code>k</code> est encore dans la liste (<code>if k in nombres:</code>), on le retire avec <code>nombres.pop(nombres.index(k))</code>.`
     ],
     solution: `
       <pre><code>def crible(n):
-    est_premier = [True] * (n + 1)
-    est_premier[0] = False
-    est_premier[1] = False
+    nombres = list(range(2, n + 1))
 
-    for i in range(2, n + 1):
-        if est_premier[i]:
-            for j in range(2 * i, n + 1, i):
-                est_premier[j] = False
-
-    premiers = []
-    for i in range(n + 1):
-        if est_premier[i]:
-            premiers.append(i)
-    return premiers
+    while len(nombres) &gt; 0:
+        p = nombres.pop(0)         # plus petit restant : forcément premier
+        print(p)
+        for k in range(2 * p, n + 1, p):
+            if k in nombres:
+                nombres.pop(nombres.index(k))
 
 
-print(crible(30))
-print(crible(100))</code></pre>
-      <p>
-        <em>Pour aller plus loin :</em> on peut s'arrêter à
-        <code>i * i &gt; n</code> dans la boucle externe (au-delà, tous les
-        multiples ont déjà été barrés). Et la boucle interne peut commencer
-        à <code>i * i</code> au lieu de <code>2 * i</code>. Ces deux
-        optimisations rendent le crible beaucoup plus rapide pour les
-        grandes valeurs de <code>n</code>.
-      </p>
+crible(30)</code></pre>
     `
   },
 
@@ -603,9 +610,14 @@ print(crible(100))</code></pre>
         <code>BKN</code> ou <code>OVC</code></strong> rencontrée en montant.
       </p>
 
-      <p style="text-align: center;">
+      <figure>
         <img src="assets/metar-decoding.webp" alt="Exemple de décodage d'un METAR">
-      </p>
+        <figcaption>
+          Sur cette figure, les couches sont <code>SCT030 BKN070 BKN150 OVC250</code>.
+          La première couche <code>BKN</code> ou <code>OVC</code> est
+          <code>BKN070</code>, donc le plafond est de 7000 pieds.
+        </figcaption>
+      </figure>
 
       <h3>Objectif</h3>
       <p>
