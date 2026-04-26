@@ -352,6 +352,297 @@ epeler("PYTHON")</code></pre>
     `
   },
 
+  {
+    id: 5,
+    title: "Plafond nuageux et vol VFR",
+    statement: `
+      <p>
+        Dans un <strong>METAR</strong> (le bulletin météo standard transmis
+        aux pilotes), les nuages observés sont indiqués couche par couche
+        avec un code à six caractères :
+      </p>
+      <ul>
+        <li><strong>3 lettres</strong> pour la quantité :
+          <code>FEW</code> (1–2 octas, peu),
+          <code>SCT</code> (3–4 octas, épars),
+          <code>BKN</code> (5–7 octas, fragmentés),
+          <code>OVC</code> (8 octas, couvert).</li>
+        <li><strong>3 chiffres</strong> pour l'altitude de la base, exprimée
+          en <em>centaines de pieds</em>.</li>
+      </ul>
+      <p>
+        Par exemple, <code>BKN025</code> signifie « couche fragmentée à
+        2500 ft » (25 × 100). Le <strong>plafond</strong> officiel d'un
+        terrain, c'est l'altitude de la <strong>première couche
+        <code>BKN</code> ou <code>OVC</code></strong> rencontrée en montant.
+      </p>
+      <p>
+        Pour qu'un vol à vue (<strong>VFR</strong>) soit autorisé, deux
+        conditions doivent être remplies :
+      </p>
+      <ul>
+        <li>plafond strictement supérieur à 1500 ft (ou pas de plafond du tout) ;</li>
+        <li>visibilité strictement supérieure à 5 km.</li>
+      </ul>
+
+      <h3>Objectif 1</h3>
+      <p>
+        Écris une fonction <code>trouver_plafond(couches)</code> qui prend une
+        liste de couches (chaînes de 6 caractères) et renvoie l'altitude du
+        plafond en pieds, ou <code>None</code> s'il n'y en a pas.
+      </p>
+
+      <h3>Objectif 2</h3>
+      <p>
+        Écris une fonction <code>vol_vfr_autorise(couches, visibilite_km)</code>
+        qui renvoie <code>True</code> ou <code>False</code> selon les règles
+        ci-dessus.
+      </p>
+
+      <h3>Outils utiles</h3>
+      <p>
+        Pour parcourir une liste : <code>for couche in couches:</code>.
+      </p>
+      <p>
+        Les <strong>slices</strong> permettent d'extraire un morceau de
+        chaîne :
+      </p>
+      <pre><code>"BKN025"[:3]    # "BKN"   (les 3 premiers caractères)
+"BKN025"[-3:]   # "025"   (les 3 derniers)</code></pre>
+      <p>
+        Et <code>int("025")</code> donne <code>25</code>, qu'on peut
+        ensuite multiplier par 100 pour obtenir une altitude en pieds.
+      </p>
+
+      <h3>Cas de test</h3>
+      <pre><code>print(trouver_plafond(["FEW018", "SCT022", "BKN045", "OVC080"]))
+# 4500
+
+print(trouver_plafond(["FEW018", "SCT022"]))
+# None  (aucune couche BKN ou OVC)
+
+print(vol_vfr_autorise(["FEW018", "SCT022", "BKN045"], 8))
+# True
+
+print(vol_vfr_autorise(["BKN012"], 8))
+# False  (plafond trop bas)
+
+print(vol_vfr_autorise(["FEW018"], 3))
+# False  (visibilité trop basse)</code></pre>
+    `,
+    hints: [
+      `Pour <code>trouver_plafond</code> : parcours les couches une par une, et dès que tu en trouves une qui commence par <code>"BKN"</code> ou <code>"OVC"</code>, renvoie son altitude. Si la boucle finit sans rien trouver, renvoie <code>None</code>.`,
+      `L'altitude se calcule en deux temps : <code>int(couche[-3:])</code> donne la valeur en centaines de pieds, qu'il faut multiplier par 100 pour obtenir des pieds.`,
+      `Pour <code>vol_vfr_autorise</code>, appelle <code>trouver_plafond</code> et combine deux conditions avec <code>and</code>. Attention : si <code>trouver_plafond</code> renvoie <code>None</code>, ça veut dire « pas de plafond limitant » — donc la condition sur le plafond est satisfaite.`
+    ],
+    solution: `
+      <pre><code>def trouver_plafond(couches):
+    for couche in couches:
+        type_couche = couche[:3]
+        if type_couche == "BKN" or type_couche == "OVC":
+            return int(couche[-3:]) * 100
+    return None
+
+
+def vol_vfr_autorise(couches, visibilite_km):
+    if visibilite_km &lt;= 5:
+        return False
+    plafond = trouver_plafond(couches)
+    if plafond is not None and plafond &lt;= 1500:
+        return False
+    return True</code></pre>
+    `
+  },
+
+  {
+    id: 6,
+    title: "Feux de position",
+    statement: `
+      <p>
+        Pour qu'on puisse identifier de nuit le sens dans lequel un avion
+        vole, il porte trois feux de position :
+      </p>
+      <ul>
+        <li>un feu <strong>rouge</strong> à gauche (bâbord, <em>port</em>),
+          visible sur un secteur de <strong>110°</strong> ;</li>
+        <li>un feu <strong>vert</strong> à droite (tribord, <em>starboard</em>),
+          visible sur un secteur de <strong>110°</strong> ;</li>
+        <li>un feu <strong>blanc</strong> à l'arrière, qui couvre les
+          <strong>140°</strong> restants (110 + 110 + 140 = 360).</li>
+      </ul>
+      <p>
+        En notant <code>angle</code> la position d'un observateur autour de
+        l'avion (mesurée en degrés depuis le nez, dans le sens horaire), on
+        a donc :
+      </p>
+      <ul>
+        <li>de 0° à 110° : on voit le <strong>vert</strong> ;</li>
+        <li>de 110° à 250° : on voit le <strong>blanc</strong> ;</li>
+        <li>de 250° à 360° : on voit le <strong>rouge</strong>.</li>
+      </ul>
+      <p>
+        Règle de priorité : <em>si tu vois le rouge de l'autre avion, c'est
+        lui qui a la priorité.</em> En effet, voir son rouge signifie que tu
+        es sur sa gauche — donc lui est sur ta droite, et la règle veut
+        qu'on cède le passage à droite.
+      </p>
+
+      <h3>Objectif 1</h3>
+      <p>
+        Écris une fonction <code>feu_visible(angle)</code> qui prend un
+        angle en degrés et renvoie <code>"rouge"</code>, <code>"vert"</code>
+        ou <code>"blanc"</code>.
+      </p>
+
+      <h3>Objectif 2</h3>
+      <p>
+        Écris une fonction <code>qui_a_la_priorite(angle)</code> qui renvoie
+        <code>"moi"</code>, <code>"l'autre"</code> ou <code>"aucun"</code>
+        (cas où on voit le blanc — on rattrape l'autre par l'arrière, autre
+        règle s'applique).
+      </p>
+
+      <h3>Cas de test</h3>
+      <pre><code>print(feu_visible(45))     # "vert"
+print(feu_visible(180))    # "blanc"
+print(feu_visible(300))    # "rouge"
+print(feu_visible(-45))    # "rouge"  (= 315°)
+print(feu_visible(400))    # "vert"   (= 40°)</code></pre>
+
+      <h3>Le piège</h3>
+      <p>
+        Les angles sont <strong>circulaires</strong> : -45° et 315° désignent
+        la même direction, et 400° = 40°. Les conditions naïves comme
+        <code>if angle &lt; 110</code> marchent pour les valeurs « bien
+        rangées », mais cassent dès qu'on reçoit un angle négatif ou
+        supérieur à 360°. Il faut donc commencer par <strong>ramener
+        l'angle dans la plage [0, 360)</strong>.
+      </p>
+    `,
+    hints: [
+      `Un seul opérateur règle le problème de wraparound : le modulo. <code>angle = angle % 360</code> ramène n'importe quel angle (négatif, supérieur à 360°…) dans <code>[0, 360)</code>.`,
+      `Une fois l'angle normalisé, un <code>if / elif / else</code> sur les trois plages 0–110, 110–250, 250–360 suffit.`,
+      `Pour <code>qui_a_la_priorite</code>, il suffit d'appeler <code>feu_visible</code> et de traduire : rouge → l'autre, vert → moi, blanc → aucun.`
+    ],
+    solution: `
+      <pre><code>def feu_visible(angle):
+    angle = angle % 360
+    if angle &lt;= 110:
+        return "vert"
+    elif angle &lt; 250:
+        return "blanc"
+    else:
+        return "rouge"
+
+
+def qui_a_la_priorite(angle):
+    feu = feu_visible(angle)
+    if feu == "rouge":
+        return "l'autre"
+    elif feu == "vert":
+        return "moi"
+    else:
+        return "aucun"
+
+
+print(feu_visible(45))    # "vert"
+print(feu_visible(-45))   # "rouge"
+print(feu_visible(400))   # "vert"</code></pre>
+      <p>
+        <em>Bonus :</em> que se passe-t-il exactement à <code>angle = 0</code> ?
+        Dans la vraie vie, les feux rouge et vert sont tous les deux
+        visibles depuis l'axe — c'est précisément le signe « avion qui te
+        fonce dessus ». Ici on a tranché arbitrairement en faveur du vert
+        avec <code>&lt;=</code>. Tu peux essayer de modifier la fonction pour
+        renvoyer <code>"rouge+vert"</code> dans une petite zone autour de 0.
+      </p>
+    `
+  },
+
+  {
+    id: 7,
+    title: "Crible d'Ératosthène",
+    statement: `
+      <p>
+        Le <strong>crible d'Ératosthène</strong> est un algorithme inventé
+        il y a plus de 2000 ans pour trouver tous les nombres premiers
+        jusqu'à une certaine limite <em>N</em>. Son principe est d'une
+        simplicité étonnante :
+      </p>
+      <ol>
+        <li>On écrit tous les entiers de 2 à <em>N</em>.</li>
+        <li>Le plus petit non barré (au début, 2) est premier — on barre tous ses multiples (4, 6, 8…).</li>
+        <li>Le plus petit non barré suivant (3) est premier — on barre tous ses multiples (6, 9, 12…).</li>
+        <li>On continue jusqu'à <em>N</em>. Les nombres encore non barrés à la fin sont exactement les nombres premiers.</li>
+      </ol>
+
+      <h3>Objectif</h3>
+      <p>
+        Écris une fonction <code>crible(n)</code> qui renvoie la liste des
+        nombres premiers entre 2 et <code>n</code> inclus, en utilisant
+        cet algorithme.
+      </p>
+
+      <h3>Outils utiles</h3>
+      <p>
+        Une liste de booléens initialisée à <code>True</code> :
+      </p>
+      <pre><code>est_premier = [True] * (n + 1)
+# liste de longueur n+1, indices 0 à n, tous à True</code></pre>
+      <p>
+        <code>range(debut, fin, pas)</code> permet de générer une suite avec
+        un pas donné. Très pratique pour parcourir uniquement les multiples
+        de <code>i</code> :
+      </p>
+      <pre><code>for j in range(2 * i, n + 1, i):
+    # j prend les valeurs 2i, 3i, 4i, ... jusqu'à n
+    ...</code></pre>
+
+      <h3>Cas de test</h3>
+      <pre><code>print(crible(30))
+# [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+
+print(crible(100))
+# [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
+#  53, 59, 61, 67, 71, 73, 79, 83, 89, 97]</code></pre>
+    `,
+    hints: [
+      `Crée une liste <code>est_premier = [True] * (n + 1)</code>. Force <code>est_premier[0]</code> et <code>est_premier[1]</code> à <code>False</code> (0 et 1 ne sont pas premiers).`,
+      `Boucle externe : <code>for i in range(2, n + 1):</code>. À l'intérieur, <em>si</em> <code>est_premier[i]</code> est encore <code>True</code>, alors <code>i</code> est premier — il faut barrer tous ses multiples.`,
+      `Boucle interne pour barrer les multiples : <code>for j in range(2 * i, n + 1, i):</code>, et à chaque fois <code>est_premier[j] = False</code>.`,
+      `À la fin, parcours les indices et collecte ceux qui sont restés à <code>True</code>.`
+    ],
+    solution: `
+      <pre><code>def crible(n):
+    est_premier = [True] * (n + 1)
+    est_premier[0] = False
+    est_premier[1] = False
+
+    for i in range(2, n + 1):
+        if est_premier[i]:
+            for j in range(2 * i, n + 1, i):
+                est_premier[j] = False
+
+    premiers = []
+    for i in range(n + 1):
+        if est_premier[i]:
+            premiers.append(i)
+    return premiers
+
+
+print(crible(30))
+print(crible(100))</code></pre>
+      <p>
+        <em>Pour aller plus loin :</em> on peut s'arrêter à
+        <code>i * i &gt; n</code> dans la boucle externe (au-delà, tous les
+        multiples ont déjà été barrés). Et la boucle interne peut commencer
+        à <code>i * i</code> au lieu de <code>2 * i</code>. Ces deux
+        optimisations rendent le crible beaucoup plus rapide pour les
+        grandes valeurs de <code>n</code>.
+      </p>
+    `
+  },
+
   // Ajoute de nouveaux exercices ici en suivant le même format.
   // Pense à incrémenter l'id.
 ];
